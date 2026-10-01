@@ -1,0 +1,229 @@
+-- Created by Redgate Data Modeler (https://datamodeler.redgate-platform.com)
+-- Last modification date: 2026-10-01 10:22:20.073
+
+-- tables
+-- Table: Arve
+CREATE TABLE Arve (
+    ArveID int  NOT NULL IDENTITY,
+    Kuupaev date  NOT NULL,
+    VaruosaRemondiksID int  NOT NULL,
+    Maksmis_Tahtaeg date  NOT NULL,
+    Status varchar(20)  NOT NULL,
+    CONSTRAINT Arve_pk PRIMARY KEY  (ArveID)
+);
+
+-- Table: Kategooria
+CREATE TABLE Kategooria (
+    kategooriaID int  NOT NULL IDENTITY,
+    kategooria varchar(50)  NOT NULL,
+    kirjeldus varchar(250)  NOT NULL,
+    kestvus int  NOT NULL,
+    CONSTRAINT Kategooria_pk PRIMARY KEY  (kategooriaID)
+);
+
+-- Table: Ladu
+CREATE TABLE Ladu (
+    LaduID int  NOT NULL IDENTITY,
+    nimetus varchar(100)  NOT NULL,
+    aadres varchar(100)  NULL,
+    CONSTRAINT Ladu_pk PRIMARY KEY  (LaduID)
+);
+
+-- Table: LaduVaruosa
+CREATE TABLE LaduVaruosa (
+    LaduvaruosaID int  NOT NULL IDENTITY,
+    varuosaID int  NOT NULL,
+    LaduID int  NOT NULL,
+    Kogus int  NOT NULL,
+    CONSTRAINT LaduVaruosa_pk PRIMARY KEY  (LaduvaruosaID)
+);
+
+-- Table: Tarnija
+CREATE TABLE Tarnija (
+    TarnijaID int  NOT NULL IDENTITY,
+    nimi varchar(100)  NOT NULL,
+    Kontakt varchar(100)  NOT NULL,
+    aadress varchar(100)  NULL,
+    CONSTRAINT Tarnija_pk PRIMARY KEY  (TarnijaID)
+);
+
+-- Table: Tarnija_varuosad
+CREATE TABLE Tarnija_varuosad (
+    TarnijavaruosadID int  NOT NULL IDENTITY,
+    TarnijaID int  NOT NULL,
+    VaruosaID int  NOT NULL,
+    Hind decimal(10,2)  NOT NULL,
+    CONSTRAINT Tarnija_varuosad_pk PRIMARY KEY  (TarnijavaruosadID)
+);
+
+-- Table: Varuosa
+CREATE TABLE Varuosa (
+    VaruosaID int  NOT NULL IDENTITY,
+    nimetus varchar(100)  NOT NULL,
+    tootaja varchar(50)  NULL,
+    lao_seis int  NOT NULL,
+    CONSTRAINT Varuosa_pk PRIMARY KEY  (VaruosaID)
+);
+
+-- Table: Varuosa_Remondiks
+CREATE TABLE Varuosa_Remondiks (
+    VaruosaRemondiksID int  NOT NULL IDENTITY,
+    LaduvaruosaID int  NOT NULL,
+    RemonditooID int  NOT NULL,
+    Kogus_Tk int  NOT NULL,
+    CONSTRAINT Varuosa_Remondiks_pk PRIMARY KEY  (VaruosaRemondiksID)
+);
+
+-- Table: amet
+CREATE TABLE amet (
+    ametId int  NOT NULL IDENTITY,
+    nimetus varchar(50)  NOT NULL,
+    kirjeldus varchar(250)  NULL,
+    CONSTRAINT amet_pk PRIMARY KEY  (ametId)
+);
+
+-- Table: ametimaaratus
+CREATE TABLE ametimaaratus (
+    ametimaaratusID int  NOT NULL IDENTITY,
+    algus_kuupaev date  NOT NULL,
+    tootajaID int  NOT NULL,
+    ametID int  NOT NULL,
+    CONSTRAINT ametimaaratus_pk PRIMARY KEY  (ametimaaratusID)
+);
+
+-- Table: auto
+CREATE TABLE auto (
+    reg_num char(6)  NOT NULL,
+    mark varchar(30)  NOT NULL,
+    mudel varchar(30)  NOT NULL,
+    v_aasta int  NOT NULL,
+    labisoit varchar(10)  NULL,
+    CONSTRAINT auto_pk PRIMARY KEY  (reg_num)
+);
+
+-- Table: kliendiauto
+CREATE TABLE kliendiauto (
+    kliendiautoID int  NOT NULL IDENTITY,
+    klientID int  NOT NULL,
+    reg_num char(6)  NOT NULL,
+    kuupaev date  NOT NULL,
+    CONSTRAINT kliendiauto_pk PRIMARY KEY  (kliendiautoID)
+);
+
+-- Table: klient
+CREATE TABLE klient (
+    klientID int  NOT NULL IDENTITY,
+    nimi varchar(50)  NOT NULL,
+    tel varchar(13)  NOT NULL,
+    epost varchar(50)  NOT NULL,
+    CONSTRAINT klient_pk PRIMARY KEY  (klientID)
+);
+
+-- Table: remonditoo
+CREATE TABLE remonditoo (
+    remonditooID int  NOT NULL IDENTITY,
+    kuupaev date  NOT NULL,
+    kategooriaID int  NOT NULL,
+    kirjeldus varchar(250)  NOT NULL,
+    reg_num char(6)  NOT NULL,
+    CONSTRAINT remonditoo_pk PRIMARY KEY  (remonditooID)
+);
+
+-- Table: tootaja
+CREATE TABLE tootaja (
+    tootajaID int  NOT NULL IDENTITY,
+    nimi varchar(50)  NOT NULL,
+    perenimi varchar(50)  NOT NULL,
+    isikukood char(11)  NOT NULL,
+    tel varchar(13)  NOT NULL,
+    aadress varchar(100)  NULL DEFAULT tallinn,
+    CONSTRAINT tootaja_pk PRIMARY KEY  (tootajaID)
+);
+
+-- Table: tootaja_remondib
+CREATE TABLE tootaja_remondib (
+    t_remontID int  NOT NULL IDENTITY,
+    remonditooID int  NOT NULL,
+    tootajaID int  NOT NULL,
+    status varchar(20)  NOT NULL,
+    CONSTRAINT tootaja_remondib_pk PRIMARY KEY  (t_remontID)
+);
+
+-- foreign keys
+-- Reference: Arve_Varuosa_Remondiks (table: Arve)
+ALTER TABLE Arve ADD CONSTRAINT Arve_Varuosa_Remondiks
+    FOREIGN KEY (VaruosaRemondiksID)
+    REFERENCES Varuosa_Remondiks (VaruosaRemondiksID);
+
+-- Reference: LaduVaruosa_Ladu (table: LaduVaruosa)
+ALTER TABLE LaduVaruosa ADD CONSTRAINT LaduVaruosa_Ladu
+    FOREIGN KEY (LaduID)
+    REFERENCES Ladu (LaduID);
+
+-- Reference: LaduVaruosa_Varuosa (table: LaduVaruosa)
+ALTER TABLE LaduVaruosa ADD CONSTRAINT LaduVaruosa_Varuosa
+    FOREIGN KEY (varuosaID)
+    REFERENCES Varuosa (VaruosaID);
+
+-- Reference: Tarnija_varuosad_Tarnija (table: Tarnija_varuosad)
+ALTER TABLE Tarnija_varuosad ADD CONSTRAINT Tarnija_varuosad_Tarnija
+    FOREIGN KEY (TarnijaID)
+    REFERENCES Tarnija (TarnijaID);
+
+-- Reference: Tarnija_varuosad_Varuosa (table: Tarnija_varuosad)
+ALTER TABLE Tarnija_varuosad ADD CONSTRAINT Tarnija_varuosad_Varuosa
+    FOREIGN KEY (VaruosaID)
+    REFERENCES Varuosa (VaruosaID);
+
+-- Reference: Varuosa_Remondiks_LaduVaruosa (table: Varuosa_Remondiks)
+ALTER TABLE Varuosa_Remondiks ADD CONSTRAINT Varuosa_Remondiks_LaduVaruosa
+    FOREIGN KEY (LaduvaruosaID)
+    REFERENCES LaduVaruosa (LaduvaruosaID);
+
+-- Reference: Varuosa_Remondiks_remonditoo (table: Varuosa_Remondiks)
+ALTER TABLE Varuosa_Remondiks ADD CONSTRAINT Varuosa_Remondiks_remonditoo
+    FOREIGN KEY (RemonditooID)
+    REFERENCES remonditoo (remonditooID);
+
+-- Reference: ametimaaratus_amet (table: ametimaaratus)
+ALTER TABLE ametimaaratus ADD CONSTRAINT ametimaaratus_amet
+    FOREIGN KEY (ametID)
+    REFERENCES amet (ametId);
+
+-- Reference: ametimaaratus_tootaja (table: ametimaaratus)
+ALTER TABLE ametimaaratus ADD CONSTRAINT ametimaaratus_tootaja
+    FOREIGN KEY (tootajaID)
+    REFERENCES tootaja (tootajaID);
+
+-- Reference: kliendiauto_auto (table: kliendiauto)
+ALTER TABLE kliendiauto ADD CONSTRAINT kliendiauto_auto
+    FOREIGN KEY (reg_num)
+    REFERENCES auto (reg_num);
+
+-- Reference: kliendiauto_klient (table: kliendiauto)
+ALTER TABLE kliendiauto ADD CONSTRAINT kliendiauto_klient
+    FOREIGN KEY (klientID)
+    REFERENCES klient (klientID);
+
+-- Reference: remonditoo_Kategooria (table: remonditoo)
+ALTER TABLE remonditoo ADD CONSTRAINT remonditoo_Kategooria
+    FOREIGN KEY (kategooriaID)
+    REFERENCES Kategooria (kategooriaID);
+
+-- Reference: remonditoo_auto (table: remonditoo)
+ALTER TABLE remonditoo ADD CONSTRAINT remonditoo_auto
+    FOREIGN KEY (reg_num)
+    REFERENCES auto (reg_num);
+
+-- Reference: tootaja_remondib_remonditoo (table: tootaja_remondib)
+ALTER TABLE tootaja_remondib ADD CONSTRAINT tootaja_remondib_remonditoo
+    FOREIGN KEY (remonditooID)
+    REFERENCES remonditoo (remonditooID);
+
+-- Reference: tootaja_remondib_tootaja (table: tootaja_remondib)
+ALTER TABLE tootaja_remondib ADD CONSTRAINT tootaja_remondib_tootaja
+    FOREIGN KEY (tootajaID)
+    REFERENCES tootaja (tootajaID);
+
+-- End of file.
+
